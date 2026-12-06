@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Game kuis Koding dan Kecerdasan Artifisial: 20 soal, 3 nyawa, dengan pembahasan.">
+<title>Sirkuit Logika</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+body{margin:0}
+[hidden]{display:none!important}
+/* Tata letak: satu kolom; jalur sirkuit 20 titik menjadi penanda kemajuan. */
+:root{
+  --bg:#edf3ef; --surface:#ffffff; --ink:#0f2a22; --muted:#4a655b; --line:#bfd2c8;
+  --copper:#9c5016; --on-copper:#ffffff; --ok:#11703f; --ok-soft:#dcf2e5; --bad:#ac231b; --bad-soft:#fbe3e1;
+  --on-state:#ffffff; --code-bg:#0f2a22; --code-ink:#dcf5e7;
+  --f-display:"Chakra Petch","Trebuchet MS",sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#09201a; --surface:#102c23; --ink:#e7f4ed; --muted:#99baac; --line:#2a5043;
+  --copper:#e6a055; --on-copper:#201205; --ok:#55d391; --ok-soft:#143d2a; --bad:#ff8f85; --bad-soft:#42201f;
+  --on-state:#07150f; --code-bg:#05130f; --code-ink:#dcf5e7; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#09201a; --surface:#102c23; --ink:#e7f4ed; --muted:#99baac; --line:#2a5043;
+  --copper:#e6a055; --on-copper:#201205; --ok:#55d391; --ok-soft:#143d2a; --bad:#ff8f85; --bad-soft:#42201f;
+  --on-state:#07150f; --code-bg:#05130f; --code-ink:#dcf5e7; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--f-body)}
+.wrap{max-width:680px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+section{display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--f-display);line-height:1.2;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.6rem,12vw,4.4rem);line-height:1;text-transform:uppercase}
+h1 span{display:block;color:var(--copper)}
+h2{font-size:1.35rem}
+h3{font-size:1.05rem}
+p{margin:0}
+.muted{color:var(--muted)}
+.mono{font-family:var(--f-mono);font-size:.8rem;letter-spacing:.06em;text-transform:uppercase}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--copper);outline-offset:3px}
+.btn{font:700 1.05rem var(--f-display);letter-spacing:.04em;padding:14px 24px;border-radius:4px;border:2px solid var(--copper);background:var(--copper);color:var(--on-copper)}
+.btn.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:hover{filter:brightness(1.08)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+
+.circuit{width:100%;max-width:560px;height:auto;display:block;margin-inline:auto}
+.trace{fill:none;stroke:var(--line);stroke-width:3}
+.pad circle{fill:var(--surface);stroke:var(--line);stroke-width:2}
+.pad text{fill:var(--muted);font:600 9px var(--f-mono);text-anchor:middle;dominant-baseline:central}
+.pad.now circle{stroke:var(--copper);stroke-width:4}
+.pad.now text{fill:var(--ink)}
+.pad.ok circle{fill:var(--ok);stroke:var(--ok)}
+.pad.bad circle{fill:var(--bad);stroke:var(--bad)}
+.pad.ok text,.pad.bad text{fill:var(--on-state);font-size:11px}
+
+.rules{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.rules li{display:grid;grid-template-columns:5.5rem minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rules b{font-family:var(--f-display);color:var(--copper)}
+
+.hud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hud div{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:8px 10px}
+.hud small{display:block;color:var(--muted);font:400 .7rem var(--f-mono);text-transform:uppercase;letter-spacing:.08em}
+.hud strong{font:700 1.3rem var(--f-display);font-variant-numeric:tabular-nums}
+.cells{display:flex;gap:5px;height:2.08rem;align-items:center}
+.cells i{width:14px;height:22px;border-radius:2px;border:2px solid var(--line)}
+.cells i.on{background:var(--copper);border-color:var(--copper)}
+
+.question{font:600 1.2rem/1.45 var(--f-body)}
+.question:focus{outline:none}
+pre{margin:0;background:var(--code-bg);color:var(--code-ink);border:1px solid var(--line);border-radius:4px;padding:14px 16px;overflow-x:auto;font:400 .9rem/1.6 var(--f-mono)}
+.options{display:flex;flex-direction:column;gap:10px}
+.opt{display:grid;grid-template-columns:2rem minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;padding:12px;background:var(--surface);border:2px solid var(--line);border-radius:4px;overflow-wrap:anywhere}
+.opt:not(:disabled):hover{border-color:var(--copper)}
+.opt:disabled{cursor:default}
+.opt .key{font:600 .9rem var(--f-mono);display:grid;place-items:center;width:2rem;height:2rem;border:1px solid var(--line);border-radius:50%}
+.opt .tag{font:600 .75rem var(--f-mono);text-transform:uppercase}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.ok .tag{color:var(--ok)}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft)}
+.opt.bad .tag{color:var(--bad)}
+.explain{border:1px dashed var(--copper);border-radius:4px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+
+.score{font:700 clamp(3.2rem,16vw,5rem)/1 var(--f-display);color:var(--copper);font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 0;border-bottom:1px solid var(--line)}
+td:last-child,th:last-child{text-align:right}
+.review{display:flex;flex-direction:column;gap:12px}
+details{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:10px 14px}
+summary{cursor:pointer;font-weight:600}
+details>*+*{margin-top:8px}
+</style>
+</head>
+<body>
+
+<main class="wrap">
+  <section id="home">
+    <p class="mono muted">Kuis Koding &amp; Kecerdasan Artifisial</p>
+    <h1>Sirkuit <span>Logika</span></h1>
+    <p>Nyalakan 20 titik sirkuit dengan menjawab soal algoritma, logika, pemrograman, machine learning, data, keamanan, dan etika AI.</p>
+    <div id="homeCircuit"></div>
+    <ul class="rules">
+      <li><b>20 soal</b><span>Tingkat menantang, urutannya diacak setiap permainan.</span></li>
+      <li><b>3 nyawa</b><span>Satu jawaban salah mengurangi satu nyawa.</span></li>
+      <li><b>100 poin</b><span>Untuk setiap jawaban benar.</span></li>
+      <li><b>Bahasan</b><span>Penjelasan muncul setelah kamu menjawab.</span></li>
+    </ul>
+    <div class="row">
+      <button class="btn" id="startBtn" type="button">Mulai bermain</button>
+      <p class="muted" id="best"></p>
+    </div>
+  </section>
+
+  <section id="play" hidden>
+    <div class="hud">
+      <div><small>Skor</small><strong id="score">0</strong></div>
+      <div><small>Nyawa</small><span class="cells" id="lives" role="img"></span></div>
+      <div><small>Soal</small><strong id="num">1/20</strong></div>
+    </div>
+    <div id="playCircuit"></div>
+    <p class="mono muted" id="category"></p>
+    <h2 class="question" id="question" tabindex="-1"></h2>
+    <pre id="code"></pre>
+    <div class="options" id="options"></div>
+    <div class="explain" id="explain" role="status" hidden>
+      <h3 id="verdict"></h3>
+      <p id="reason"></p>
+    </div>
+    <div class="row">
+      <button class="btn" id="nextBtn" type="button" hidden></button>
+      <button class="btn alt" id="quitBtn" type="button">Keluar</button>
+    </div>
+  </section>
+
+  <section id="result" hidden>
+    <h2 id="resultTitle" tabindex="-1"></h2>
+    <div><p class="mono muted">Skor akhir</p><p class="score" id="finalScore">0</p></div>
+    <p id="summary"></p>
+    <div id="resultCircuit"></div>
+    <table>
+      <thead><tr><th>Materi</th><th>Benar / dijawab</th></tr></thead>
+      <tbody id="byCategory"></tbody>
+    </table>
+    <div class="review" id="review"></div>
+    <div class="row">
+      <button class="btn" id="againBtn" type="button">Main lagi</button>
+      <button class="btn alt" id="homeBtn" type="button">Ke beranda</button>
+    </div>
+  </section>
+</main>
+
+<script>
+// j = jawaban benar, s = pengecoh, p = pembahasan, c = potongan kode
+const SOAL = [
+ {k:"Algoritma",q:"Ada 1.000 angka yang sudah terurut. Dengan pencarian biner, paling banyak berapa angka yang perlu diperiksa?",j:"10",s:["9","100","500"],p:"Setiap pemeriksaan membuang separuh data. Karena 2⁹ − 1 = 511 belum cukup dan 2¹⁰ − 1 = 1.023 sudah mencakup 1.000, paling banyak 10 pemeriksaan."},
+ {k:"Algoritma",q:"Apa kompleksitas waktu potongan program ini?",c:"for i in range(n):\n    j = 1\n    while j < n:\n        j = j * 2",j:"O(n log n)",s:["O(n²)","O(n)","O(log n)"],p:"Perulangan luar berjalan n kali. Di dalamnya j selalu digandakan, sehingga hanya berjalan sekitar log₂ n kali."},
+ {k:"Algoritma",q:"Pada stack kosong dilakukan: push 1, push 2, push 3, pop, push 4, pop, pop. Nilai apa saja yang keluar, secara berurutan?",j:"3, 4, 2",s:["1, 2, 3","3, 2, 1","3, 4, 1"],p:"Stack bersifat LIFO: yang terakhir masuk keluar lebih dulu. Keluar 3, lalu 4 yang baru dimasukkan, lalu 2."},
+ {k:"Logika",q:"\"Jika hujan, maka jalan basah.\" Pernyataan mana yang setara secara logika?",j:"Jika jalan tidak basah, maka tidak hujan",s:["Jika jalan basah, maka hujan","Jika tidak hujan, maka jalan tidak basah","Hujan dan jalan tidak basah"],p:"Itu disebut kontraposisi. Jalan bisa basah karena sebab lain, jadi kebalikannya tidak otomatis benar."},
+ {k:"Logika",q:"Kondisi mana yang sama artinya dengan not (a > 5 and b == 0)?",j:"a <= 5 or b != 0",s:["a <= 5 and b != 0","a < 5 or b != 0","a > 5 or b == 0"],p:"Hukum De Morgan: negasi dari DAN menjadi ATAU, dan tiap syarat dinegasikan. Lawan dari > 5 adalah <= 5."},
+ {k:"Logika",q:"Berapa hasil operasi biner 1011 XOR 0110?",j:"1101",s:["1111","0010","1100"],p:"XOR bernilai 1 hanya jika dua bit berbeda. Hasilnya 1101."},
+ {k:"Pemrograman",q:"Apa keluaran program Python ini?",c:"a = [1, 2, 3]\nb = a\nb.append(4)\nprint(len(a))",j:"4",s:["3","7","Muncul error"],p:"b = a tidak menyalin list. Keduanya menunjuk list yang sama, jadi perubahan lewat b terlihat di a."},
+ {k:"Pemrograman",q:"Apa keluaran program rekursif ini?",c:"def f(n):\n    if n <= 1:\n        return 1\n    return n * f(n - 2)\n\nprint(f(7))",j:"105",s:["5040","35","48"],p:"f(7) = 7 × 5 × 3 × 1 = 105, karena n berkurang 2 di setiap pemanggilan."},
+ {k:"Pemrograman",q:"Berapa nilai yang dicetak?",c:"total = 0\nfor i in range(1, 10, 3):\n    total += i\nprint(total)",j:"12",s:["22","45","18"],p:"range(1, 10, 3) menghasilkan 1, 4, 7. Angka 10 tidak ikut. Jumlahnya 12."},
+ {k:"Machine Learning",q:"Akurasi model 99% pada data latih, tetapi hanya 62% pada data uji. Masalah yang paling mungkin adalah…",j:"Overfitting",s:["Underfitting","Data uji terlalu mudah","Model sudah siap dipakai"],p:"Model terlalu menghafal data latih sehingga buruk pada data baru."},
+ {k:"Machine Learning",q:"Sebuah toko ingin mengelompokkan pelanggan menurut pola belanja, tanpa label sebelumnya. Pendekatan yang cocok adalah…",j:"Unsupervised learning (clustering)",s:["Supervised learning (klasifikasi)","Regresi linear","Reinforcement learning"],p:"Tanpa label, algoritma mencari sendiri kelompok data yang mirip."},
+ {k:"Machine Learning",q:"Pada alat deteksi penyakit, melewatkan pasien yang sebenarnya sakit sangat berbahaya. Metrik yang paling diutamakan adalah…",j:"Recall",s:["Precision","Kecepatan pelatihan","Jumlah fitur"],p:"Recall mengukur berapa banyak kasus positif yang berhasil ditemukan."},
+ {k:"Machine Learning",q:"Hasil uji model: true positive 40, false positive 10, false negative 20, true negative 30. Berapa precision-nya?",j:"80%",s:["67%","70%","40%"],p:"Precision = TP / (TP + FP) = 40 / 50 = 80%. Angka 67% adalah recall dan 70% adalah akurasi."},
+ {k:"Data",q:"Berapa median dari data 4, 8, 3, 100, 5?",j:"5",s:["24","3","8"],p:"Urutkan menjadi 3, 4, 5, 8, 100. Nilai tengahnya 5. Angka 24 adalah rata-rata yang tertarik oleh 100."},
+ {k:"Data",q:"Penjualan es krim dan kasus tenggelam sama-sama naik pada bulan tertentu. Kesimpulan yang paling tepat?",j:"Mungkin ada faktor lain, misalnya cuaca panas",s:["Es krim menyebabkan orang tenggelam","Kasus tenggelam menaikkan penjualan es krim","Datanya pasti salah"],p:"Korelasi tidak berarti sebab-akibat. Cuaca panas bisa memengaruhi keduanya."},
+ {k:"Data",q:"Gambar abu-abu berukuran 100 × 100 piksel memakai 8 bit per piksel. Berapa ukuran data mentahnya?",j:"10.000 byte",s:["80.000 byte","1.000 byte","800 byte"],p:"Ada 10.000 piksel, dan 8 bit sama dengan 1 byte per piksel."},
+ {k:"Keamanan",q:"Kamu menerima pesan yang mengaku dari bank, meminta klik tautan dan memasukkan kode OTP. Apa tindakan terbaik?",j:"Abaikan tautannya dan hubungi bank lewat kanal resmi",s:["Klik lalu cek apakah tampilannya mirip","Balas pesan untuk meminta bukti","Kirim OTP hanya jika diminta cepat"],p:"Ini ciri phishing. OTP tidak boleh diberikan kepada siapa pun."},
+ {k:"Keamanan",q:"Bagaimana sebaiknya server menyimpan kata sandi pengguna?",j:"Sebagai hash dengan salt, memakai algoritma khusus kata sandi",s:["Sebagai teks asli agar mudah dipulihkan","Diubah ke Base64","Dienkripsi, kuncinya disimpan di file yang sama"],p:"Hash khusus seperti Argon2 atau bcrypt tidak dibuat untuk dibalik dan memperlambat penebakan. Base64 hanya pengodean."},
+ {k:"Etika AI",q:"AI penyaring lamaran dilatih dari data lama yang mayoritas pelamar diterimanya laki-laki, lalu cenderung menolak perempuan. Langkah yang tepat?",j:"Audit bias, perbaiki data, dan libatkan pengawasan manusia",s:["Percaya saja karena komputer selalu netral","Sembunyikan cara kerja model","Tambah kecepatan prosesor"],p:"Model bisa mewarisi bias dari data. Menghapus kolom jenis kelamin saja sering belum cukup."},
+ {k:"Etika AI",q:"Chatbot menyebut judul buku dan kutipan yang terdengar meyakinkan untuk tugasmu. Apa yang harus dilakukan?",j:"Periksa ke sumber tepercaya sebelum dipakai",s:["Langsung masukkan ke daftar pustaka","Percaya jika bahasanya formal","Tanya ulang, jika sama berarti benar"],p:"AI generatif bisa berhalusinasi, yaitu membuat informasi yang tampak benar tetapi tidak ada."}
+];
+const TOTAL = SOAL.length, NYAWA = 3, POIN = 100, KEY = "sirkuit-logika-terbaik";
+const $ = id => document.getElementById(id);
+let st = {view:"home", order:[], i:0, opts:[], pick:null, score:0, lives:NYAWA, log:[]};
+
+function acak(a){a=[...a];for(let i=a.length-1;i>0;i--){const r=Math.floor(Math.random()*(i+1));[a[i],a[r]]=[a[r],a[i]]}return a}
+function el(tag, text, cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+function terbaik(){try{return Number(localStorage.getItem(KEY))||0}catch(e){return 0}}
+function simpan(v){try{if(v>terbaik())localStorage.setItem(KEY,v)}catch(e){}}
+
+function sirkuit(current){
+  let pads="";
+  for(let n=0;n<TOTAL;n++){
+    const x = n<10 ? 20+n*40 : 20+(19-n)*40, y = n<10 ? 16 : 56;
+    const entry = st.log[n];
+    const cls = entry ? (entry.ok?"ok":"bad") : (n===current?"now":"");
+    const label = entry ? (entry.ok?"✓":"✕") : n+1;
+    pads += `<g class="pad ${cls}"><circle cx="${x}" cy="${y}" r="11"/><text x="${x}" y="${y}">${label}</text></g>`;
+  }
+  const benar = st.log.filter(e=>e.ok).length;
+  return `<svg class="circuit" viewBox="0 0 400 72" role="img" aria-label="Jalur sirkuit: ${benar} dari ${TOTAL} titik menyala"><path class="trace" d="M20 16H380V56H20"/>${pads}</svg>`;
+}
+
+function mulai(){
+  st = {view:"play", order:acak(SOAL.map((_,n)=>n)), i:0, opts:[], pick:null, score:0, lives:NYAWA, log:[]};
+  soalBaru();
+}
+function soalBaru(){
+  const s=SOAL[st.order[st.i]];
+  st.opts=acak([s.j,...s.s]); st.pick=null;
+  render(); window.scrollTo(0,0); $("question").focus({preventScroll:true});
+}
+function jawab(n){
+  if(st.view!=="play"||st.pick!==null||n<0||n>=st.opts.length)return;
+  const id=st.order[st.i], ok=st.opts[n]===SOAL[id].j;
+  st.pick=n; if(ok)st.score+=POIN; else st.lives--;
+  st.log.push({id, ok, jawaban:st.opts[n]});
+  render(); $("nextBtn").focus();
+}
+const selesai = () => st.lives===0 || st.i===TOTAL-1;
+function lanjut(){
+  if(st.pick===null)return;
+  if(selesai()){st.view="result";simpan(st.score);render();window.scrollTo(0,0);$("resultTitle").focus({preventScroll:true})}
+  else{st.i++;soalBaru()}
+}
+function beranda(){st.view="home";st.log=[];render();window.scrollTo(0,0)}
+
+function render(){
+  for(const v of ["home","play","result"]) $(v).hidden = v!==st.view;
+  if(st.view==="home"){
+    $("homeCircuit").innerHTML=sirkuit(0);
+    $("best").textContent = terbaik() ? `Skor terbaikmu: ${terbaik()}` : "";
+  } else if(st.view==="play") renderPlay();
+  else renderResult();
+}
+function renderPlay(){
+  const s=SOAL[st.order[st.i]], answered=st.pick!==null;
+  $("score").textContent=st.score;
+  $("num").textContent=`${st.i+1}/${TOTAL}`;
+  $("lives").setAttribute("aria-label",`${st.lives} dari ${NYAWA}`);
+  $("lives").replaceChildren(...Array.from({length:NYAWA},(_,n)=>el("i",null,n<st.lives?"on":"")));
+  $("playCircuit").innerHTML=sirkuit(st.i);
+  $("category").textContent=`${s.k} · soal ${st.i+1}`;
+  $("question").textContent=s.q;
+  $("code").hidden=!s.c; $("code").textContent=s.c||"";
+  $("options").replaceChildren(...st.opts.map((text,n)=>{
+    const b=el("button",null,"opt"); b.type="button"; b.disabled=answered;
+    let tag="";
+    if(answered&&text===s.j){b.classList.add("ok");tag="Benar"}
+    else if(answered&&n===st.pick){b.classList.add("bad");tag="Salah"}
+    b.append(el("span","ABCD"[n],"key"), el("span",text), el("span",tag,"tag"));
+    b.onclick=()=>jawab(n);
+    return b;
+  }));
+  $("explain").hidden=!answered; $("nextBtn").hidden=!answered;
+  if(answered){
+    const ok=st.log[st.log.length-1].ok;
+    $("verdict").textContent = ok ? `Benar, +${POIN} poin` : `Belum tepat, nyawa tersisa ${st.lives}`;
+    $("reason").textContent=s.p;
+    $("nextBtn").textContent = selesai() ? "Lihat hasil" : "Soal berikutnya";
+  }
+  $("quitBtn").textContent="Keluar"; delete $("quitBtn").dataset.sure;
+}
+function renderResult(){
+  const n=st.log.length, benar=st.log.filter(e=>e.ok).length;
+  $("resultTitle").textContent = st.lives===0 ? `Nyawa habis di soal ${n}` : "Sirkuit selesai!";
+  $("finalScore").textContent=st.score;
+  $("summary").textContent=`${benar} benar dari ${n} soal yang dijawab. Akurasi ${n?Math.round(benar/n*100):0}%.`;
+  $("resultCircuit").innerHTML=sirkuit(-1);
+  const cat={};
+  for(const e of st.log){const k=SOAL[e.id].k;cat[k]??=[0,0];cat[k][1]++;if(e.ok)cat[k][0]++}
+  $("byCategory").replaceChildren(...Object.entries(cat).map(([k,[b,t]])=>{
+    const tr=el("tr"); tr.append(el("td",k), el("td",`${b} / ${t}`)); return tr;
+  }));
+  const salah=st.log.filter(e=>!e.ok);
+  $("review").replaceChildren(...(salah.length?[el("h3","Pelajari lagi")]:[]), ...salah.map(e=>{
+    const s=SOAL[e.id], d=el("details");
+    d.append(el("summary",s.q));
+    if(s.c)d.append(el("pre",s.c));
+    d.append(el("p",`Jawabanmu: ${e.jawaban}`), el("p",`Jawaban benar: ${s.j}`), el("p",s.p,"muted"));
+    return d;
+  }));
+}
+
+$("startBtn").onclick=mulai;
+$("againBtn").onclick=mulai;
+$("homeBtn").onclick=beranda;
+$("nextBtn").onclick=lanjut;
+$("quitBtn").onclick=()=>{
+  const b=$("quitBtn");
+  if(b.dataset.sure)return beranda();
+  b.dataset.sure="1"; b.textContent="Tekan lagi untuk keluar";
+};
+document.addEventListener("keydown",e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+  const k=e.key.toLowerCase();
+  const n="1234".includes(k)&&k.length===1 ? "1234".indexOf(k) : "abcd".includes(k)&&k.length===1 ? "abcd".indexOf(k) : -1;
+  if(n>=0)jawab(n);
+});
+
+render();
+</script>
+</body>
+</html>
